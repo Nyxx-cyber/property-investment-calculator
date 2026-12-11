@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Property Investment Calculator (South Africa)</title>
+  <meta name="description" content="Work out whether a South African buy-to-let property pays: bond repayment, SARS transfer duty, monthly cash flow, yields and a 10-year projection.">
+  <meta name="theme-color" content="#f6f3ec">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23165a46'/%3E%3Cpath d='M7 16 16 8l9 8v9H19v-6h-6v6H7z' fill='%23f6f3ec'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // Apply the saved theme before first paint so the page never flashes the wrong colours.
+    try { if (localStorage.getItem('pic-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <div>
+        <p class="eyebrow">Buy-to-let · South Africa</p>
+        <h1>Does this property pay?</h1>
+        <p class="lede">Enter a deal and see the bond, the cash you need upfront, what lands in your pocket each month, and where you stand in ten years.</p>
+      </div>
+      <div class="masthead__actions">
+        <button type="button" class="btn btn--ghost" id="share">Copy link to this scenario</button>
+        <button type="button" class="btn btn--ghost" id="reset">Reset</button>
+        <button type="button" class="btn btn--icon" id="theme" aria-label="Switch to dark theme" title="Toggle theme">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <!-- ============ Inputs ============ -->
+    <form id="inputs" class="panel inputs" novalidate aria-label="Deal details">
+      <fieldset>
+        <legend>Purchase</legend>
+        <label class="field"><span>Purchase price</span>
+          <span class="control control--prefix" data-unit="R"><input name="price" type="number" inputmode="decimal" min="0" step="5000"></span></label>
+        <label class="field"><span>Deposit</span>
+          <span class="control control--suffix" data-unit="%"><input name="depositPct" type="number" inputmode="decimal" min="0" max="100" step="1"></span></label>
+        <label class="field"><span>Attorney, bond &amp; deeds fees <small>(get a quote)</small></span>
+          <span class="control control--prefix" data-unit="R"><input name="fees" type="number" inputmode="decimal" min="0" step="1000"></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Bond</legend>
+        <label class="field"><span>Interest rate <small>(prime is 10.75%)</small></span>
+          <span class="control control--suffix" data-unit="%"><input name="ratePct" type="number" inputmode="decimal" min="0" max="50" step="0.25"></span></label>
+        <label class="field"><span>Term</span>
+          <span class="control control--suffix" data-unit="years"><input name="termYears" type="number" inputmode="numeric" min="1" max="30" step="1"></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Income</legend>
+        <label class="field"><span>Monthly rent</span>
+          <span class="control control--prefix" data-unit="R"><input name="rent" type="number" inputmode="decimal" min="0" step="100"></span></label>
+        <label class="field"><span>Vacancy <small>(8.3% ≈ 1 month a year)</small></span>
+          <span class="control control--suffix" data-unit="%"><input name="vacancyPct" type="number" inputmode="decimal" min="0" max="100" step="0.1"></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Monthly costs</legend>
+        <label class="field"><span>Levies</span>
+          <span class="control control--prefix" data-unit="R"><input name="levies" type="number" inputmode="decimal" min="0" step="50"></span></label>
+        <label class="field"><span>Rates &amp; taxes</span>
+          <span class="control control--prefix" data-unit="R"><input name="ratesTaxes" type="number" inputmode="decimal" min="0" step="50"></span></label>
+        <label class="field"><span>Insurance</span>
+          <span class="control control--prefix" data-unit="R"><input name="insurance" type="number" inputmode="decimal" min="0" step="50"></span></label>
+        <label class="field"><span>Maintenance <small>(% of rent)</small></span>
+          <span class="control control--suffix" data-unit="%"><input name="maintenancePct" type="number" inputmode="decimal" min="0" max="100" step="0.5"></span></label>
+        <label class="field"><span>Letting agent <small>(% of rent, 0 if self-managed)</small></span>
+          <span class="control control--suffix" data-unit="%"><input name="agentPct" type="number" inputmode="decimal" min="0" max="100" step="0.5"></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Growth assumptions <small>(per year)</small></legend>
+        <label class="field"><span>Rent increase</span>
+          <span class="control control--suffix" data-unit="%"><input name="rentGrowthPct" type="number" inputmode="decimal" step="0.5"></span></label>
+        <label class="field"><span>Property value growth</span>
+          <span class="control control--suffix" data-unit="%"><input name="capitalGrowthPct" type="number" inputmode="decimal" step="0.5"></span></label>
+        <label class="field"><span>Cost inflation <small>(levies, rates, insurance)</small></span>
+          <span class="control control--suffix" data-unit="%"><input name="costInflationPct" type="number" inputmode="decimal" step="0.5"></span></label>
+        <label class="field"><span>Projection length</span>
+          <span class="control control--suffix" data-unit="years"><input name="years" type="number" inputmode="numeric" min="1" max="30" step="1"></span></label>
+      </fieldset>
+    </form>
+
+    <!-- ============ Results ============ -->
+    <section id="results" class="results" aria-live="polite" aria-label="Results">
+      <div class="verdict panel" id="verdict"></div>
+
+      <div class="kpis">
+        <div class="kpi"><span class="kpi__label">Monthly bond</span><strong class="kpi__value" id="k-bond">–</strong></div>
+        <div class="kpi"><span class="kpi__label">Cash needed upfront</span><strong class="kpi__value" id="k-upfront">–</strong></div>
+        <div class="kpi"><span class="kpi__label">Gross yield</span><strong class="kpi__value" id="k-gross">–</strong></div>
+        <div class="kpi"><span class="kpi__label">Net yield</span><strong class="kpi__value" id="k-net">–</strong></div>
+        <div class="kpi"><span class="kpi__label">Cash-on-cash return</span><strong class="kpi__value" id="k-coc">–</strong></div>
+        <div class="kpi"><span class="kpi__label">Break-even rent</span><strong class="kpi__value" id="k-break">–</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel">
+          <h2>Month one</h2>
+          <table class="ledger" id="monthly"></table>
+        </article>
+        <article class="panel">
+          <h2>Upfront</h2>
+          <table class="ledger" id="upfront"></table>
+          <p class="note">No transfer duty is payable up to R 1 210 000 (SARS 2026/27). If you buy from a VAT-registered developer, VAT is included in the price instead.</p>
+        </article>
+      </div>
+
+      <article class="panel">
+        <div class="panel__head">
+          <h2 id="chart-title">Ten-year picture</h2>
+          <ul class="legend" aria-hidden="true">
+            <li><i class="sw sw--value"></i>Property value</li>
+            <li><i class="sw sw--balance"></i>Bond owing</li>
+            <li><i class="sw sw--equity"></i>Your equity</li>
+          </ul>
+        </div>
+        <div class="chart" id="chart"></div>
+      </article>
+
+      <article class="panel">
+        <h2>Year by year</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Year-by-year projection">
+          <table class="projection" id="projection"></table>
+        </div>
+        <p class="note">Total return = equity + all cash flow so far − cash you put in. It ignores selling costs, capital gains tax and income tax on rent.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Estimates only, not financial advice. Check rates, fees and rentals with your bank, conveyancer and a local agent before you buy.</p>
+    <p>Built by <a href="https://github.com/Nyxx-cyber">Roux Duvenhage</a> · <a href="https://github.com/Nyxx-cyber/property-investment-calculator">Source on GitHub</a></p>
+  </footer>
+</body>
+</html>

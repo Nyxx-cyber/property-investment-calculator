@@ -1,0 +1,15 @@
+{
+  "name": "property-investment-calculator",
+  "version": "1.0.0",
+  "description": "South African buy-to-let calculator: bond, transfer duty, cash flow, yields and a 10-year projection.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "author": "Roux Duvenhage",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
